@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hunter Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Orbitron',sans-serif;
+}
+
+body{
+background:#050505;
+overflow:hidden;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.particles{
+position:fixed;
+width:100%;
+height:100%;
+overflow:hidden;
+z-index:0;
+}
+
+.particles span{
+position:absolute;
+width:3px;
+height:35px;
+background:red;
+border-radius:20px;
+animation:fall linear infinite;
+opacity:.5;
+}
+
+@keyframes fall{
+0%{transform:translateY(-120px);}
+100%{transform:translateY(120vh);}
+}
+
+.login-screen,
+.panel-screen,
+.config-screen,
+.key-screen,
+.generator-screen{
+position:absolute;
+width:95%;
+max-width:430px;
+height:4.6in;
+background:rgba(20,0,0,0.35);
+border:2px solid rgba(255,0,0,0.4);
+border-radius:30px;
+backdrop-filter:blur(15px);
+box-shadow:
+0 0 25px rgba(255,0,0,0.5),
+inset 0 0 15px rgba(255,0,0,0.2);
+padding:20px;
+z-index:2;
+animation:fade .5s ease;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:scale(.95);
+}
+
+to{
+opacity:1;
+transform:scale(1);
+}
+}
+
+.hidden{
+display:none;
+}
+
+.title{
+text-align:center;
+font-size:22px;
+color:red;
+margin-top:10px;
+margin-bottom:30px;
+text-shadow:0 0 15px red;
+}
+
+.input-box{
+margin-bottom:18px;
+}
+
+.input-box input{
+width:100%;
+padding:15px;
+border:none;
+outline:none;
+background:rgba(255,255,255,0.05);
+border-radius:15px;
+color:white;
+border:1px solid rgba(255,0,0,0.4);
+box-shadow:inset 0 0 12px rgba(255,0,0,0.2);
+}
+
+.main-btn{
+width:100%;
+padding:15px;
+border:none;
+border-radius:16px;
+background:red;
+color:white;
+font-weight:700;
+cursor:pointer;
+margin-top:10px;
+box-shadow:0 0 15px red;
+transition:.3s;
+}
+
+.main-btn:hover{
+transform:scale(1.03);
+box-shadow:0 0 25px red;
+}
+
+.sidebar{
+position:absolute;
+left:15px;
+top:50%;
+transform:translateY(-50%);
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.side-btn{
+width:58px;
+height:58px;
+border-radius:50%;
+border:none;
+background:rgba(255,0,0,0.15);
+border:1px solid rgba(255,0,0,0.5);
+color:white;
+font-size:22px;
+cursor:pointer;
+box-shadow:0 0 15px rgba(255,0,0,0.4);
+transition:.3s;
+}
+
+.side-btn:hover{
+transform:scale(1.1);
+box-shadow:0 0 25px red;
+}
+
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-left:70px;
+}
+
+.scope{
+font-size:22px;
+color:red;
+text-shadow:0 0 10px red;
+}
+
+.pill{
+padding:10px 22px;
+border-radius:50px;
+background:rgba(255,0,0,0.15);
+border:1px solid red;
+box-shadow:0 0 15px red;
+}
+
+.close-btn{
+width:38px;
+height:38px;
+border-radius:50%;
+border:none;
+background:red;
+color:white;
+font-weight:bold;
+cursor:pointer;
+box-shadow:0 0 12px red;
+}
+
+.main{
+margin-top:40px;
+margin-left:70px;
+}
+
+.option{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:28px;
+}
+
+.toggle{
+width:58px;
+height:30px;
+background:#222;
+border-radius:50px;
+position:relative;
+cursor:pointer;
+border:1px solid red;
+transition:.3s;
+}
+
+.toggle::before{
+content:'';
+position:absolute;
+width:24px;
+height:24px;
+background:white;
+border-radius:50%;
+top:2px;
+left:2px;
+transition:.3s;
+}
+
+.toggle.active{
+background:red;
+box-shadow:0 0 15px red;
+}
+
+.toggle.active::before{
+left:30px;
+}
+
+.slider-area{
+margin-top:20px;
+}
+
+.slider-box{
+display:flex;
+align-items:center;
+gap:12px;
+margin-top:10px;
+}
+
+input[type=range]{
+flex:1;
+appearance:none;
+height:8px;
+border-radius:20px;
+background:red;
+box-shadow:0 0 12px red;
+}
+
+input[type=range]::-webkit-slider-thumb{
+appearance:none;
+width:22px;
+height:22px;
+border-radius:50%;
+background:white;
+cursor:pointer;
+}
+
+#fovValue{
+color:red;
+font-weight:bold;
+}
+
+.fov-ball{
+position:fixed;
+width:50px;
+height:50px;
+border-radius:50%;
+background:red;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+display:none;
+z-index:1;
+}
+
+.config-option{
+width:100%;
+padding:16px;
+margin-bottom:20px;
+border:none;
+border-radius:16px;
+background:rgba(255,0,0,0.12);
+color:white;
+border:1px solid red;
+cursor:pointer;
+box-shadow:0 0 15px rgba(255,0,0,0.3);
+transition:.3s;
+}
+
+.config-option:hover{
+transform:scale(1.03);
+box-shadow:0 0 25px red;
+}
+
+.toast{
+position:fixed;
+bottom:25px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(0,0,0,0.8);
+padding:14px 22px;
+border-radius:15px;
+border:1px solid red;
+box-shadow:0 0 15px red;
+opacity:0;
+transition:.4s;
+z-index:999;
+}
+
+.toast.show{
+opacity:1;
+}
+
+.footer{
+position:absolute;
+bottom:10px;
+width:100%;
+text-align:center;
+font-size:10px;
+opacity:.8;
+}
+
+.footer span{
+color:red;
+}
+
+.footer small{
+display:block;
+margin-top:3px;
+font-size:8px;
+}
+
+.key-access{
+margin-top:30px;
+text-align:center;
+font-size:12px;
+color:#ff4d4d;
+cursor:pointer;
+text-shadow:0 0 10px red;
+}
+
+.generated-key{
+margin-top:30px;
+padding:15px;
+text-align:center;
+border-radius:15px;
+border:1px solid red;
+background:rgba(255,0,0,0.08);
+box-shadow:0 0 15px rgba(255,0,0,0.3);
+word-break:break-all;
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+<div class="toast" id="toast"></div>
+<div class="fov-ball" id="fovBall"></div>
+
+<div class="login-screen" id="loginScreen">
+<div class="title">JANELA DE ACESSO</div>
+
+<div class="input-box">
+<input type="text" id="user" placeholder="Usuário">
+</div>
+
+<div class="input-box">
+<input type="password" id="pass" placeholder="Senha">
+</div>
+
+<button class="main-btn" onclick="login()">ENTRAR</button>
+
+<div class="key-access" onclick="openKeyScreen()">
+GERADOR DE KEY VIP
+<br>
+<small style="font-size:10px;color:white;opacity:.7;">
+Clique aqui para acessar o painel de geração
+</small>
+</div>
+</div>
+
+<div class="panel-screen hidden" id="panelScreen">
+
+<div class="sidebar">
+<button class="side-btn" onclick="openConfig()">⚙</button>
+<button class="side-btn">◎</button>
+</div>
+
+<div class="top">
+<div class="scope">✦</div>
+<div class="pill">AIMBOT</div>
+<button class="close-btn" onclick="closePanel()">X</button>
+</div>
+
+<div class="main">
+
+<div class="option">
+<span>Aimbot</span>
+<div class="toggle" onclick="toggleSwitch(this,'Aimbot')"></div>
+</div>
+
+<div class="option">
+<span>Precisão Full</span>
+<div class="toggle" onclick="toggleSwitch(this,'Precisão Full')"></div>
+</div>
+
+<div class="slider-area">
+<label>FOV</label>
+<div class="slider-box">
+<input type="range" min="0" max="100" value="0" id="fovSlider">
+<span id="fovValue">0</span>
+</div>
+</div>
+
+</div>
+
+<div class="footer">
+Todos os direitos reservados
+<br>
+<span>@devilboy$</span>
+<small>snowzdev</small>
+</div>
+
+</div>
+
+<div class="config-screen hidden" id="configScreen">
+<div class="title">CONFIGURAÇÕES</div>
+
+<button class="config-option" onclick="applyConfig('Otimizando sistema...')">OTIMIZAR</button>
+<button class="config-option" onclick="applyConfig('Aplicando 120 FPS...')">120 FPS</button>
+<button class="config-option" onclick="applyConfig('Excluindo cache...')">EXCLUIR CACHE</button>
+<button class="config-option" onclick="backPanel()">VOLTAR</button>
+</div>
+
+<div class="key-screen hidden" id="keyScreen">
+<div class="title">KEY EXCLUSIVA</div>
+
+<div class="input-box">
+<input type="password" id="exclusiveKey" placeholder="Digite a Key">
+</div>
+
+<button class="main-btn" onclick="verifyExclusiveKey()">ENTRAR</button>
+<button class="main-btn" onclick="backLogin()">VOLTAR</button>
+</div>
+
+<div class="generator-screen hidden" id="generatorScreen">
+<div class="title">GERADOR DE KEY</div>
+
+<button class="main-btn" onclick="generateKey()">GERAR KEY ÚNICA</button>
+
+<div class="generated-key" id="generatedKey">
+Nenhuma key gerada
+</div>
+
+<button class="main-btn" onclick="backLogin()">SAIR</button>
+</div>
+
+<script>
+
+function notify(text){
+let toast=document.getElementById('toast');
+toast.innerText=text;
+toast.classList.add('show');
+setTimeout(()=>{
+toast.classList.remove('show');
+},2000);
+}
+
+function login(){
+let user=document.getElementById('user').value;
+let pass=document.getElementById('pass').value;
+
+if(user==='hunter-2026' && pass==='key-2026-tombos3264'){
+document.getElementById('loginScreen').classList.add('hidden');
+document.getElementById('panelScreen').classList.remove('hidden');
+notify('Login realizado com sucesso');
+}else{
+notify('Usuário ou senha incorretos');
+}
+}
+
+function toggleSwitch(el,name){
+el.classList.toggle('active');
+
+if(el.classList.contains('active')){
+notify(name + ' ativado');
+}else{
+notify(name + ' desativado');
+}
+}
+
+function openConfig(){
+document.getElementById('panelScreen').classList.add('hidden');
+document.getElementById('configScreen').classList.remove('hidden');
+}
+
+function backPanel(){
+document.getElementById('configScreen').classList.add('hidden');
+document.getElementById('panelScreen').classList.remove('hidden');
+}
+
+function applyConfig(text){
+notify(text);
+}
+
+function closePanel(){
+document.getElementById('panelScreen').classList.add('hidden');
+document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function openKeyScreen(){
+document.getElementById('loginScreen').classList.add('hidden');
+document.getElementById('keyScreen').classList.remove('hidden');
+}
+
+function backLogin(){
+document.getElementById('keyScreen').classList.add('hidden');
+document.getElementById('generatorScreen').classList.add('hidden');
+document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function verifyExclusiveKey(){
+notify('Verificando Key exclusiva...');
+let key=document.getElementById('exclusiveKey').value;
+
+if(key==='dono-lipe077'){
+document.getElementById('keyScreen').classList.add('hidden');
+document.getElementById('generatorScreen').classList.remove('hidden');
+notify('Key válida');
+}else{
+notify('Key inválida');
+}
+}
+
+let validKeys = [];
+
+function generateKey(){
+let chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+let key='HUNTER-';
+
+for(let i=0;i<16;i++){
+key += chars.charAt(Math.floor(Math.random()*chars.length));
+
+if(i===3 || i===7 || i===11){
+key+='-';
+}
+}
+
+validKeys.push(key);
+
+localStorage.setItem('hunterKeys', JSON.stringify(validKeys));
+
+document.getElementById('generatedKey').innerText=key;
+notify('Key de acesso gerada');
+}
+
+function login(){
+let user=document.getElementById('user').value;
+let pass=document.getElementById('pass').value;
+
+let savedKeys = JSON.parse(localStorage.getItem('hunterKeys')) || [];
+
+if(user==='hunter-2026' && (pass==='key-2026-tombos3264' || savedKeys.includes(pass))){
+document.getElementById('loginScreen').classList.add('hidden');
+document.getElementById('panelScreen').classList.remove('hidden');
+notify('Login realizado com sucesso');
+}else{
+notify('Usuário ou senha incorretos');
+}
+}
+
+let slider=document.getElementById('fovSlider');
+let value=document.getElementById('fovValue');
+let ball=document.getElementById('fovBall');
+
+slider.oninput=function(){
+value.innerText=this.value;
+
+if(this.value>0){
+ball.style.display='block';
+
+let size=40+(this.value*1.5);
+ball.style.width=size+'px';
+ball.style.height=size+'px';
+}else{
+ball.style.display='none';
+}
+}
+
+const particles=document.getElementById('particles');
+
+for(let i=0;i<70;i++){
+let span=document.createElement('span');
+span.style.left=Math.random()*100+'%';
+span.style.animationDuration=(Math.random()*3+2)+'s';
+span.style.opacity=Math.random();
+particles.appendChild(span);
+}
+
+</script>
+</body>
+</html>
